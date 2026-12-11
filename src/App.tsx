@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, CheckCircle2, Copy, RotateCcw } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Plane, RotateCcw } from 'lucide-react';
 import { StepperWizard, type WizardStatus } from './components/StepperWizard';
 import {
   FLIGHT_BOOKING_INITIAL_VALUES,
@@ -119,9 +119,10 @@ export default function App(): React.ReactElement {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-4 sm:px-6 lg:px-8">
           <a
             href="#main-workspace"
-            className="font-display text-lg font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded"
+            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded"
           >
-            Stepper Wizard
+            <Plane className="h-5 w-5 text-sky-700" aria-hidden="true" />
+            <span>AeroVista Airlines</span>
           </a>
 
           <nav
@@ -177,7 +178,7 @@ export default function App(): React.ReactElement {
             <span className="tabular-nums">{currentScenarioMeta.stepCount} Steps</span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl [text-wrap:balance]">
-            AeroVista Airlines — {currentScenarioMeta.name}
+            {currentScenarioMeta.name}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Switch between two fictional AeroVista Airlines workflows or toggle simulated UI states
