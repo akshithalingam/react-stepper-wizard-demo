@@ -1,0 +1,6 @@
+{
+  "name": "Stepper Wizard — Reusable Multi-Step Form System",
+  "description": "Standalone generic React + TypeScript + Tailwind CSS multi-step stepper wizard with validation, state retention, accessible states, fictional B2B scenarios, and automated Vitest tests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
