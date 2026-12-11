@@ -7,6 +7,7 @@ import {
   FLIGHT_BOOKING_INITIAL_VALUES,
   LOUNGE_PASS_INITIAL_VALUES,
   flightBookingSteps,
+  getTodayLocalIsoDate,
   loungePassSteps,
   type FlightBookingValues,
   type LoungePassValues,
@@ -29,6 +30,9 @@ describe('StepperWizard', () => {
     const step1Button = screen.getByRole('button', { name: /Route & Date/i });
     expect(step1Button).toHaveAttribute('aria-current', 'step');
 
+    const dateInput = screen.getByLabelText(/Departure Date/i);
+    expect(dateInput).toHaveAttribute('min', getTodayLocalIsoDate());
+
     // Select identical Origin & Destination and leave Departure Date blank
     await user.selectOptions(screen.getByLabelText(/Origin City/i), 'BLR');
     await user.selectOptions(screen.getByLabelText(/Destination City/i), 'BLR');
@@ -40,7 +44,7 @@ describe('StepperWizard', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Please choose a departure date\./i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Destination City/i)).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText(/Departure Date/i)).toHaveAttribute('aria-invalid', 'true');
+    expect(dateInput).toHaveAttribute('aria-invalid', 'true');
     expect(handleComplete).not.toHaveBeenCalled();
 
     // Changing Destination clears its error immediately before Next is clicked again
@@ -49,8 +53,15 @@ describe('StepperWizard', () => {
       screen.queryByText(/Destination must be different from the origin city\./i),
     ).not.toBeInTheDocument();
 
-    // Fill Departure Date and advance to Step 2
-    await user.type(screen.getByLabelText(/Departure Date/i), '2026-12-20');
+    // Entering a past Departure Date is blocked by validation
+    await user.type(dateInput, '2020-01-15');
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    expect(step1Button).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText(/Departure date cannot be in the past\./i)).toBeInTheDocument();
+
+    // Fill valid future Departure Date and advance to Step 2
+    await user.clear(dateInput);
+    await user.type(dateInput, '2099-12-20');
     await user.click(screen.getByRole('button', { name: /Next/i }));
 
     const step2Button = screen.getByRole('button', { name: /Passenger Details/i });

@@ -206,6 +206,14 @@ const inputStateClass = (hasError: boolean): string =>
     ? `${inputBaseClass} border-red-400 focus-visible:border-red-500`
     : `${inputBaseClass} border-slate-300 hover:border-slate-400 focus-visible:border-sky-600`;
 
+export function getTodayLocalIsoDate(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function findCityLabel(code: string): string {
   const match = AEROVISTA_CITIES.find((item) => item.code === code);
   return match ? `${match.city} (${match.code})` : code || '—';
@@ -219,6 +227,7 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
       'Choose your AeroVista departure city, arrival city, travel date, and cabin class.',
     validate: (values) => {
       const errors: Record<string, string> = {};
+      const today = getTodayLocalIsoDate();
 
       if (!values.origin) {
         errors.origin = 'Please select an origin city.';
@@ -232,6 +241,8 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
 
       if (!values.departureDate) {
         errors.departureDate = 'Please choose a departure date.';
+      } else if (values.departureDate < today) {
+        errors.departureDate = 'Departure date cannot be in the past.';
       }
 
       if (!values.cabinClass) {
@@ -240,172 +251,177 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
 
       return errors;
     },
-    render: ({ values, errors, updateField }) => (
-      <div className="max-w-xl space-y-6">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="av-origin" className="block text-sm font-medium text-slate-800">
-              Origin City <span className="text-red-600" aria-hidden="true">*</span>
-            </label>
-            <select
-              id="av-origin"
-              name="origin"
-              value={values.origin}
-              onChange={(e) => updateField('origin', e.target.value)}
-              aria-required="true"
-              aria-invalid={Boolean(errors.origin)}
-              aria-describedby={errors.origin ? 'av-origin-error' : 'av-origin-hint'}
-              className={`mt-1.5 ${inputStateClass(Boolean(errors.origin))}`}
-            >
-              <option value="">Select origin...</option>
-              <optgroup label="India">
-                {INDIA_CITIES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.hubName}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="International">
-                {INTERNATIONAL_CITIES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.hubName}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            {errors.origin ? (
-              <p id="av-origin-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
-                {errors.origin}
-              </p>
-            ) : (
-              <p id="av-origin-hint" className="mt-1.5 text-xs text-slate-500">
-                Indian or international departure airport.
-              </p>
-            )}
+    render: ({ values, errors, updateField }) => {
+      const today = getTodayLocalIsoDate();
+
+      return (
+        <div className="max-w-xl space-y-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="av-origin" className="block text-sm font-medium text-slate-800">
+                Origin City <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="av-origin"
+                name="origin"
+                value={values.origin}
+                onChange={(e) => updateField('origin', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.origin)}
+                aria-describedby={errors.origin ? 'av-origin-error' : 'av-origin-hint'}
+                className={`mt-1.5 ${inputStateClass(Boolean(errors.origin))}`}
+              >
+                <option value="">Select origin...</option>
+                <optgroup label="India">
+                  {INDIA_CITIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.hubName}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="International">
+                  {INTERNATIONAL_CITIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.hubName}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+              {errors.origin ? (
+                <p id="av-origin-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+                  {errors.origin}
+                </p>
+              ) : (
+                <p id="av-origin-hint" className="mt-1.5 text-xs text-slate-500">
+                  Indian or international departure airport.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="av-destination" className="block text-sm font-medium text-slate-800">
+                Destination City <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="av-destination"
+                name="destination"
+                value={values.destination}
+                onChange={(e) => updateField('destination', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.destination)}
+                aria-describedby={
+                  errors.destination ? 'av-destination-error' : 'av-destination-hint'
+                }
+                className={`mt-1.5 ${inputStateClass(Boolean(errors.destination))}`}
+              >
+                <option value="">Select destination...</option>
+                <optgroup label="India">
+                  {INDIA_CITIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.hubName}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="International">
+                  {INTERNATIONAL_CITIES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.hubName}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+              {errors.destination ? (
+                <p
+                  id="av-destination-error"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-red-600"
+                >
+                  {errors.destination}
+                </p>
+              ) : (
+                <p id="av-destination-hint" className="mt-1.5 text-xs text-slate-500">
+                  Must differ from origin city.
+                </p>
+              )}
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="av-destination" className="block text-sm font-medium text-slate-800">
-              Destination City <span className="text-red-600" aria-hidden="true">*</span>
-            </label>
-            <select
-              id="av-destination"
-              name="destination"
-              value={values.destination}
-              onChange={(e) => updateField('destination', e.target.value)}
-              aria-required="true"
-              aria-invalid={Boolean(errors.destination)}
-              aria-describedby={
-                errors.destination ? 'av-destination-error' : 'av-destination-hint'
-              }
-              className={`mt-1.5 ${inputStateClass(Boolean(errors.destination))}`}
-            >
-              <option value="">Select destination...</option>
-              <optgroup label="India">
-                {INDIA_CITIES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.hubName}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="International">
-                {INTERNATIONAL_CITIES.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.hubName}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            {errors.destination ? (
-              <p
-                id="av-destination-error"
-                role="alert"
-                className="mt-1.5 text-xs font-medium text-red-600"
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="av-departure-date"
+                className="block text-sm font-medium text-slate-800"
               >
-                {errors.destination}
-              </p>
-            ) : (
-              <p id="av-destination-hint" className="mt-1.5 text-xs text-slate-500">
-                Must differ from origin city.
-              </p>
-            )}
+                Departure Date <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="av-departure-date"
+                name="departureDate"
+                type="date"
+                min={today}
+                value={values.departureDate}
+                onChange={(e) => updateField('departureDate', e.target.value)}
+                aria-required="true"
+                aria-invalid={Boolean(errors.departureDate)}
+                aria-describedby={
+                  errors.departureDate ? 'av-departure-date-error' : 'av-departure-date-hint'
+                }
+                className={`mt-1.5 tabular-nums ${inputStateClass(Boolean(errors.departureDate))}`}
+              />
+              {errors.departureDate ? (
+                <p
+                  id="av-departure-date-error"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-red-600"
+                >
+                  {errors.departureDate}
+                </p>
+              ) : (
+                <p id="av-departure-date-hint" className="mt-1.5 text-xs text-slate-500">
+                  Today or any upcoming travel date.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="av-cabin-class" className="block text-sm font-medium text-slate-800">
+                Cabin Class <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="av-cabin-class"
+                name="cabinClass"
+                value={values.cabinClass}
+                onChange={(e) => updateField('cabinClass', e.target.value as CabinClass | '')}
+                aria-required="true"
+                aria-invalid={Boolean(errors.cabinClass)}
+                aria-describedby={errors.cabinClass ? 'av-cabin-class-error' : 'av-cabin-class-hint'}
+                className={`mt-1.5 ${inputStateClass(Boolean(errors.cabinClass))}`}
+              >
+                <option value="">Select cabin class...</option>
+                {CABIN_CLASSES.map((cabin) => (
+                  <option key={cabin.value} value={cabin.value}>
+                    {cabin.label}
+                  </option>
+                ))}
+              </select>
+              {errors.cabinClass ? (
+                <p
+                  id="av-cabin-class-error"
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-red-600"
+                >
+                  {errors.cabinClass}
+                </p>
+              ) : (
+                <p id="av-cabin-class-hint" className="mt-1.5 text-xs text-slate-500">
+                  Economy, Premium Economy, Business, or First Class.
+                </p>
+              )}
+            </div>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="av-departure-date"
-              className="block text-sm font-medium text-slate-800"
-            >
-              Departure Date <span className="text-red-600" aria-hidden="true">*</span>
-            </label>
-            <input
-              id="av-departure-date"
-              name="departureDate"
-              type="date"
-              value={values.departureDate}
-              onChange={(e) => updateField('departureDate', e.target.value)}
-              aria-required="true"
-              aria-invalid={Boolean(errors.departureDate)}
-              aria-describedby={
-                errors.departureDate ? 'av-departure-date-error' : 'av-departure-date-hint'
-              }
-              className={`mt-1.5 tabular-nums ${inputStateClass(Boolean(errors.departureDate))}`}
-            />
-            {errors.departureDate ? (
-              <p
-                id="av-departure-date-error"
-                role="alert"
-                className="mt-1.5 text-xs font-medium text-red-600"
-              >
-                {errors.departureDate}
-              </p>
-            ) : (
-              <p id="av-departure-date-hint" className="mt-1.5 text-xs text-slate-500">
-                Local departure calendar date.
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="av-cabin-class" className="block text-sm font-medium text-slate-800">
-              Cabin Class <span className="text-red-600" aria-hidden="true">*</span>
-            </label>
-            <select
-              id="av-cabin-class"
-              name="cabinClass"
-              value={values.cabinClass}
-              onChange={(e) => updateField('cabinClass', e.target.value as CabinClass | '')}
-              aria-required="true"
-              aria-invalid={Boolean(errors.cabinClass)}
-              aria-describedby={errors.cabinClass ? 'av-cabin-class-error' : 'av-cabin-class-hint'}
-              className={`mt-1.5 ${inputStateClass(Boolean(errors.cabinClass))}`}
-            >
-              <option value="">Select cabin class...</option>
-              {CABIN_CLASSES.map((cabin) => (
-                <option key={cabin.value} value={cabin.value}>
-                  {cabin.label}
-                </option>
-              ))}
-            </select>
-            {errors.cabinClass ? (
-              <p
-                id="av-cabin-class-error"
-                role="alert"
-                className="mt-1.5 text-xs font-medium text-red-600"
-              >
-                {errors.cabinClass}
-              </p>
-            ) : (
-              <p id="av-cabin-class-hint" className="mt-1.5 text-xs text-slate-500">
-                Economy, Premium Economy, Business, or First Class.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    ),
+      );
+    },
   },
   {
     id: 'passenger-details',
