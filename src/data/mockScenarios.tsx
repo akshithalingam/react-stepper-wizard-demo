@@ -4,7 +4,7 @@ import type { WizardStep } from '../components/StepperWizard';
 // Dataset 1: Flight Ticket Booking (4 steps) — AeroVista Airlines
 // ---------------------------------------------------------------------------
 
-export type CabinClass = 'Economy' | 'Business';
+export type CabinClass = 'Economy' | 'Premium Economy' | 'Business' | 'First Class';
 export type SeatPreference = 'Window' | 'Middle' | 'Aisle';
 
 export interface FlightBookingValues {
@@ -34,17 +34,160 @@ export const FLIGHT_BOOKING_INITIAL_VALUES: FlightBookingValues = {
 export interface RouteCityOption {
   code: string;
   city: string;
+  country: string;
+  regionGroup: 'India' | 'International';
   hubName: string;
 }
 
-export const AEROVISTA_CITIES: RouteCityOption[] = [
-  { code: 'AVH', city: 'Harborview', hubName: 'Harborview International (AVH)' },
-  { code: 'NVD', city: 'Northvale', hubName: 'Northvale Aeroport (NVD)' },
-  { code: 'SLK', city: 'Silverlake', hubName: 'Silverlake Terminal (SLK)' },
-  { code: 'CRN', city: 'Cresthaven', hubName: 'Cresthaven Skyport (CRN)' },
-  { code: 'MRB', city: 'Marinbay', hubName: 'Marinbay Coastal Airfield (MRB)' },
-  { code: 'KST', city: 'Kestrel Point', hubName: 'Kestrel Point Field (KST)' },
+export const CABIN_CLASSES: { value: CabinClass; label: string }[] = [
+  { value: 'Economy', label: 'Economy' },
+  { value: 'Premium Economy', label: 'Premium Economy' },
+  { value: 'Business', label: 'Business' },
+  { value: 'First Class', label: 'First Class' },
 ];
+
+export const AEROVISTA_CITIES: RouteCityOption[] = [
+  // India Hubs
+  {
+    code: 'BLR',
+    city: 'Bengaluru',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Bengaluru — Kempegowda Intl (BLR)',
+  },
+  {
+    code: 'BOM',
+    city: 'Mumbai',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Mumbai — Chhatrapati Shivaji Maharaj Intl (BOM)',
+  },
+  {
+    code: 'DEL',
+    city: 'New Delhi',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'New Delhi — Indira Gandhi Intl (DEL)',
+  },
+  {
+    code: 'HYD',
+    city: 'Hyderabad',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Hyderabad — Rajiv Gandhi Intl (HYD)',
+  },
+  {
+    code: 'MAA',
+    city: 'Chennai',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Chennai — Chennai Intl (MAA)',
+  },
+  {
+    code: 'CCU',
+    city: 'Kolkata',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Kolkata — Netaji Subhas Chandra Bose Intl (CCU)',
+  },
+  {
+    code: 'COK',
+    city: 'Kochi',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Kochi — Cochin Intl (COK)',
+  },
+  {
+    code: 'GOX',
+    city: 'Goa',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Goa — Manohar Intl (GOX)',
+  },
+  {
+    code: 'AMD',
+    city: 'Ahmedabad',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Ahmedabad — Sardar Vallabhbhai Patel Intl (AMD)',
+  },
+  {
+    code: 'PNQ',
+    city: 'Pune',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Pune — Pune Airport (PNQ)',
+  },
+  {
+    code: 'JAI',
+    city: 'Jaipur',
+    country: 'India',
+    regionGroup: 'India',
+    hubName: 'Jaipur — Jaipur Intl (JAI)',
+  },
+  // International Destinations
+  {
+    code: 'SIN',
+    city: 'Singapore',
+    country: 'Singapore',
+    regionGroup: 'International',
+    hubName: 'Singapore — Changi Airport (SIN)',
+  },
+  {
+    code: 'DXB',
+    city: 'Dubai',
+    country: 'UAE',
+    regionGroup: 'International',
+    hubName: 'Dubai — Dubai Intl (DXB)',
+  },
+  {
+    code: 'LHR',
+    city: 'London',
+    country: 'United Kingdom',
+    regionGroup: 'International',
+    hubName: 'London — Heathrow (LHR)',
+  },
+  {
+    code: 'HND',
+    city: 'Tokyo',
+    country: 'Japan',
+    regionGroup: 'International',
+    hubName: 'Tokyo — Haneda (HND)',
+  },
+  {
+    code: 'ZRH',
+    city: 'Zurich',
+    country: 'Switzerland',
+    regionGroup: 'International',
+    hubName: 'Zurich — Zurich Airport (ZRH)',
+  },
+  {
+    code: 'FRA',
+    city: 'Frankfurt',
+    country: 'Germany',
+    regionGroup: 'International',
+    hubName: 'Frankfurt — Frankfurt Airport (FRA)',
+  },
+  {
+    code: 'YYZ',
+    city: 'Toronto',
+    country: 'Canada',
+    regionGroup: 'International',
+    hubName: 'Toronto — Pearson Intl (YYZ)',
+  },
+  {
+    code: 'SYD',
+    city: 'Sydney',
+    country: 'Australia',
+    regionGroup: 'International',
+    hubName: 'Sydney — Kingsford Smith (SYD)',
+  },
+];
+
+const INDIA_CITIES = AEROVISTA_CITIES.filter((item) => item.regionGroup === 'India');
+const INTERNATIONAL_CITIES = AEROVISTA_CITIES.filter(
+  (item) => item.regionGroup === 'International',
+);
 
 export const SEAT_PREFERENCES: { value: SeatPreference; detail: string }[] = [
   { value: 'Window', detail: 'Adjacent to cabin window with exterior view' },
@@ -115,11 +258,20 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
               className={`mt-1.5 ${inputStateClass(Boolean(errors.origin))}`}
             >
               <option value="">Select origin...</option>
-              {AEROVISTA_CITIES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.hubName}
-                </option>
-              ))}
+              <optgroup label="India">
+                {INDIA_CITIES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.hubName}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="International">
+                {INTERNATIONAL_CITIES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.hubName}
+                  </option>
+                ))}
+              </optgroup>
             </select>
             {errors.origin ? (
               <p id="av-origin-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
@@ -127,7 +279,7 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
               </p>
             ) : (
               <p id="av-origin-hint" className="mt-1.5 text-xs text-slate-500">
-                Departure AeroVista terminal.
+                Indian or international departure airport.
               </p>
             )}
           </div>
@@ -149,11 +301,20 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
               className={`mt-1.5 ${inputStateClass(Boolean(errors.destination))}`}
             >
               <option value="">Select destination...</option>
-              {AEROVISTA_CITIES.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.hubName}
-                </option>
-              ))}
+              <optgroup label="India">
+                {INDIA_CITIES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.hubName}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="International">
+                {INTERNATIONAL_CITIES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.hubName}
+                  </option>
+                ))}
+              </optgroup>
             </select>
             {errors.destination ? (
               <p
@@ -222,8 +383,11 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
               className={`mt-1.5 ${inputStateClass(Boolean(errors.cabinClass))}`}
             >
               <option value="">Select cabin class...</option>
-              <option value="Economy">Economy</option>
-              <option value="Business">Business</option>
+              {CABIN_CLASSES.map((cabin) => (
+                <option key={cabin.value} value={cabin.value}>
+                  {cabin.label}
+                </option>
+              ))}
             </select>
             {errors.cabinClass ? (
               <p
@@ -235,7 +399,7 @@ export const flightBookingSteps: WizardStep<FlightBookingValues>[] = [
               </p>
             ) : (
               <p id="av-cabin-class-hint" className="mt-1.5 text-xs text-slate-500">
-                Economy or Business cabin service.
+                Economy, Premium Economy, Business, or First Class.
               </p>
             )}
           </div>
@@ -537,15 +701,20 @@ export interface LoungePassValues {
 }
 
 export const LOUNGE_PASS_INITIAL_VALUES: LoungePassValues = {
-  terminal: 'Terminal 1 — Horizon Concourse',
+  terminal: 'Bengaluru (BLR) — Terminal 2 SkyGarden Lounge',
   guestName: '',
   hours: '2',
 };
 
 export const AEROVISTA_TERMINALS = [
-  'Terminal 1 — Horizon Concourse',
-  'Terminal 2 — North Pier Skydeck',
-  'Terminal 3 — International Meridian',
+  'Bengaluru (BLR) — Terminal 2 SkyGarden Lounge',
+  'Mumbai (BOM) — Terminal 2 Meridian Lounge',
+  'New Delhi (DEL) — Terminal 3 Horizon Lounge',
+  'Hyderabad (HYD) — Main Concourse AeroLounge',
+  'Chennai (MAA) — Terminal 2 Bayview Lounge',
+  'Singapore (SIN) — Terminal 3 CloudDeck Lounge',
+  'Dubai (DXB) — Concourse B Oasis Lounge',
+  'London (LHR) — Terminal 4 North Pier Lounge',
 ] as const;
 
 export const loungePassSteps: WizardStep<LoungePassValues>[] = [

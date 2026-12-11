@@ -88,12 +88,12 @@ export type WizardStatus = 'idle' | 'loading' | 'empty' | 'error';
 ## Fictional AeroVista Airlines Datasets
 
 1. **Dataset 1: Flight Ticket Booking** (4 steps)
-   - *Route & Date*: Origin city dropdown, Destination city dropdown, Departure Date picker, Cabin Class (`Economy` / `Business`). Validates all required fields and ensures Origin ≠ Destination.
+   - *Route & Date*: Grouped Indian hubs (Bengaluru `BLR`, Mumbai `BOM`, New Delhi `DEL`, Hyderabad `HYD`, Chennai `MAA`, Kolkata `CCU`, Kochi `COK`, Goa `GOX`, Ahmedabad `AMD`, Pune `PNQ`, Jaipur `JAI`) and International destinations (Singapore `SIN`, Dubai `DXB`, London `LHR`, Tokyo `HND`, Zurich `ZRH`, Frankfurt `FRA`, Toronto `YYZ`, Sydney `SYD`), Departure Date picker, and Cabin Class (`Economy`, `Premium Economy`, `Business`, `First Class`). Validates all required fields and ensures Origin ≠ Destination.
    - *Passenger Details*: Full Name, Synthetic Passport/ID Number (6–10 alphanumeric characters), Contact Email (valid email format).
    - *Seat & Baggage*: Seat Preference (`Window`, `Middle`, `Aisle`) and Extra Checked Baggage checkbox.
    - *Review Ticket*: Boarding-pass style summary of Steps 1–3 prior to issuing the synthetic E-Ticket.
 2. **Dataset 2: Airport Lounge Pass** (2 steps)
-   - *Lounge Access*: Terminal dropdown, Guest Name (non-empty), Hours (`1–6`).
+   - *Lounge Access*: Terminal dropdown across Indian and international SkyLounge hubs, Guest Name (non-empty), Hours (`1–6`).
    - *Review Pass*: Summary of the lounge reservation prior to confirmation.
 
 ---

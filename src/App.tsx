@@ -178,7 +178,7 @@ export default function App(): React.ReactElement {
             <span className="tabular-nums">{currentScenarioMeta.stepCount} Steps</span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl [text-wrap:balance]">
-            {currentScenarioMeta.name}
+            AeroVista Airlines — {currentScenarioMeta.name}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Switch between two fictional AeroVista Airlines workflows or toggle simulated UI states

@@ -30,8 +30,8 @@ describe('StepperWizard', () => {
     expect(step1Button).toHaveAttribute('aria-current', 'step');
 
     // Select identical Origin & Destination and leave Departure Date blank
-    await user.selectOptions(screen.getByLabelText(/Origin City/i), 'AVH');
-    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'AVH');
+    await user.selectOptions(screen.getByLabelText(/Origin City/i), 'BLR');
+    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'BLR');
     await user.click(screen.getByRole('button', { name: /Next/i }));
 
     expect(step1Button).toHaveAttribute('aria-current', 'step');
@@ -44,7 +44,7 @@ describe('StepperWizard', () => {
     expect(handleComplete).not.toHaveBeenCalled();
 
     // Changing Destination clears its error immediately before Next is clicked again
-    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'NVD');
+    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'DEL');
     expect(
       screen.queryByText(/Destination must be different from the origin city\./i),
     ).not.toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('StepperWizard', () => {
     expect(step2Button).toHaveAttribute('aria-current', 'step');
 
     // Enter invalid Passport/ID and malformed email
-    await user.type(screen.getByLabelText(/Full Name/i), 'Elena Vance');
+    await user.type(screen.getByLabelText(/Full Name/i), 'Aarav Nair');
     await user.type(screen.getByLabelText(/Synthetic Passport \/ ID Number/i), 'A1');
     await user.type(screen.getByLabelText(/Contact Email/i), 'invalid-email');
     await user.click(screen.getByRole('button', { name: /Next/i }));
@@ -81,17 +81,23 @@ describe('StepperWizard', () => {
       />,
     );
 
-    // Step 1: Route & Date
-    await user.selectOptions(screen.getByLabelText(/Origin City/i), 'AVH');
-    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'SLK');
+    // Step 1: Route & Date (India to International, Premium Economy / First Class)
+    const cabinSelect = screen.getByLabelText(/Cabin Class/i);
+    expect(screen.getByRole('option', { name: 'Economy' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Premium Economy' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Business' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'First Class' })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/Origin City/i), 'BOM');
+    await user.selectOptions(screen.getByLabelText(/Destination City/i), 'SIN');
     await user.type(screen.getByLabelText(/Departure Date/i), '2026-12-24');
-    await user.selectOptions(screen.getByLabelText(/Cabin Class/i), 'Business');
+    await user.selectOptions(cabinSelect, 'Premium Economy');
     await user.click(screen.getByRole('button', { name: /Next/i }));
 
     // Step 2: Passenger Details
-    await user.type(screen.getByLabelText(/Full Name/i), 'Elena Vance');
+    await user.type(screen.getByLabelText(/Full Name/i), 'Aarav Nair');
     await user.type(screen.getByLabelText(/Synthetic Passport \/ ID Number/i), 'AV849201');
-    await user.type(screen.getByLabelText(/Contact Email/i), 'elena.vance@aerovista.example');
+    await user.type(screen.getByLabelText(/Contact Email/i), 'aarav.nair@aerovista.example');
     await user.click(screen.getByRole('button', { name: /Next/i }));
 
     // Step 3: Seat & Baggage
@@ -100,16 +106,16 @@ describe('StepperWizard', () => {
 
     // Go back with Previous and confirm Step 2 values are preserved
     await user.click(screen.getByRole('button', { name: /Previous/i }));
-    expect(screen.getByLabelText(/Full Name/i)).toHaveValue('Elena Vance');
+    expect(screen.getByLabelText(/Full Name/i)).toHaveValue('Aarav Nair');
     expect(screen.getByLabelText(/Synthetic Passport \/ ID Number/i)).toHaveValue('AV849201');
-    expect(screen.getByLabelText(/Contact Email/i)).toHaveValue('elena.vance@aerovista.example');
+    expect(screen.getByLabelText(/Contact Email/i)).toHaveValue('aarav.nair@aerovista.example');
 
     // Go back again to Step 1 and confirm Step 1 values are preserved
     await user.click(screen.getByRole('button', { name: /Previous/i }));
-    expect(screen.getByLabelText(/Origin City/i)).toHaveValue('AVH');
-    expect(screen.getByLabelText(/Destination City/i)).toHaveValue('SLK');
+    expect(screen.getByLabelText(/Origin City/i)).toHaveValue('BOM');
+    expect(screen.getByLabelText(/Destination City/i)).toHaveValue('SIN');
     expect(screen.getByLabelText(/Departure Date/i)).toHaveValue('2026-12-24');
-    expect(screen.getByLabelText(/Cabin Class/i)).toHaveValue('Business');
+    expect(screen.getByLabelText(/Cabin Class/i)).toHaveValue('Premium Economy');
 
     // Jump forward via completed Step 3 header and verify Step 3 state stayed intact
     await user.click(screen.getByRole('button', { name: /Seat & Baggage/i }));
@@ -122,20 +128,20 @@ describe('StepperWizard', () => {
       'aria-current',
       'step',
     );
-    expect(screen.getByText('Elena Vance')).toBeInTheDocument();
+    expect(screen.getByText('Aarav Nair')).toBeInTheDocument();
     expect(screen.getByText('AV849201')).toBeInTheDocument();
 
     // Submit final step
     await user.click(screen.getByRole('button', { name: /Issue E-Ticket/i }));
     expect(handleComplete).toHaveBeenCalledTimes(1);
     expect(handleComplete).toHaveBeenCalledWith({
-      origin: 'AVH',
-      destination: 'SLK',
+      origin: 'BOM',
+      destination: 'SIN',
       departureDate: '2026-12-24',
-      cabinClass: 'Business',
-      fullName: 'Elena Vance',
+      cabinClass: 'Premium Economy',
+      fullName: 'Aarav Nair',
       passportId: 'AV849201',
-      contactEmail: 'elena.vance@aerovista.example',
+      contactEmail: 'aarav.nair@aerovista.example',
       seatPreference: 'Aisle',
       extraBaggage: true,
     });
@@ -225,7 +231,7 @@ describe('StepperWizard', () => {
     expect(screen.getByText(/Hours must be a whole number between 1 and 6\./i)).toBeInTheDocument();
 
     // Fix inputs and complete Lounge Pass
-    await user.type(screen.getByLabelText(/Guest Name/i), 'Marcus Lindholm');
+    await user.type(screen.getByLabelText(/Guest Name/i), 'Diya Kulkarni');
     await user.clear(hoursInput);
     await user.type(hoursInput, '3');
     await user.click(screen.getByRole('button', { name: /Next/i }));
@@ -237,7 +243,7 @@ describe('StepperWizard', () => {
     await user.click(screen.getByRole('button', { name: /Issue Lounge Pass/i }));
 
     expect(screen.getByText(/Lounge Reservation Confirmed/i)).toBeInTheDocument();
-    expect(screen.getByText('Marcus Lindholm')).toBeInTheDocument();
+    expect(screen.getByText('Diya Kulkarni')).toBeInTheDocument();
   });
 
   it('executes Airport Lounge Pass directly in standalone StepperWizard<LoungePassValues>', async () => {
@@ -254,13 +260,13 @@ describe('StepperWizard', () => {
       />,
     );
 
-    await user.type(screen.getByLabelText(/Guest Name/i), 'Sora Takahashi');
+    await user.type(screen.getByLabelText(/Guest Name/i), 'Rohan Deshmukh');
     await user.click(screen.getByRole('button', { name: /Next/i }));
     await user.click(screen.getByRole('button', { name: /Issue Lounge Pass/i }));
 
     expect(handleComplete).toHaveBeenCalledWith({
-      terminal: 'Terminal 1 — Horizon Concourse',
-      guestName: 'Sora Takahashi',
+      terminal: 'Bengaluru (BLR) — Terminal 2 SkyGarden Lounge',
+      guestName: 'Rohan Deshmukh',
       hours: '2',
     });
   });
