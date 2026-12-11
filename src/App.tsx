@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, CheckCircle2, Copy, Plane, RotateCcw } from 'lucide-react';
+import { Check, CheckCircle2, Copy, RotateCcw } from 'lucide-react';
 import { StepperWizard, type WizardStatus } from './components/StepperWizard';
 import {
   FLIGHT_BOOKING_INITIAL_VALUES,
@@ -119,10 +119,9 @@ export default function App(): React.ReactElement {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-4 sm:px-6 lg:px-8">
           <a
             href="#main-workspace"
-            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded"
+            className="font-display text-lg font-bold tracking-tight text-slate-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded"
           >
-            <Plane className="h-5 w-5 text-sky-700" aria-hidden="true" />
-            <span>AeroVista Airlines</span>
+            Stepper Wizard
           </a>
 
           <nav
