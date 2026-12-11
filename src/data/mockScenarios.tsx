@@ -701,7 +701,7 @@ export interface LoungePassValues {
 }
 
 export const LOUNGE_PASS_INITIAL_VALUES: LoungePassValues = {
-  terminal: 'Bengaluru (BLR) — Terminal 2 SkyGarden Lounge',
+  terminal: '',
   guestName: '',
   hours: '2',
 };

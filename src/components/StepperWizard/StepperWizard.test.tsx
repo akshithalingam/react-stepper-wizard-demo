@@ -221,16 +221,22 @@ describe('StepperWizard', () => {
       'step',
     );
 
-    // Validate Lounge Access hours (1-6) and guest name
+    // Terminal dropdown starts on "Select a terminal..."
+    const terminalSelect = screen.getByLabelText(/Terminal/i);
+    expect(terminalSelect).toHaveValue('');
+
+    // Validate Lounge Access terminal, guest name, and hours (1-6)
     const hoursInput = screen.getByLabelText(/Hours \(1–6\)/i);
     await user.clear(hoursInput);
     await user.type(hoursInput, '9');
     await user.click(screen.getByRole('button', { name: /Next/i }));
 
+    expect(screen.getByText(/Please select a terminal\./i)).toBeInTheDocument();
     expect(screen.getByText(/Guest name is required\./i)).toBeInTheDocument();
     expect(screen.getByText(/Hours must be a whole number between 1 and 6\./i)).toBeInTheDocument();
 
     // Fix inputs and complete Lounge Pass
+    await user.selectOptions(terminalSelect, 'Mumbai (BOM) — Terminal 2 Meridian Lounge');
     await user.type(screen.getByLabelText(/Guest Name/i), 'Diya Kulkarni');
     await user.clear(hoursInput);
     await user.type(hoursInput, '3');
@@ -260,6 +266,10 @@ describe('StepperWizard', () => {
       />,
     );
 
+    await user.selectOptions(
+      screen.getByLabelText(/Terminal/i),
+      'Bengaluru (BLR) — Terminal 2 SkyGarden Lounge',
+    );
     await user.type(screen.getByLabelText(/Guest Name/i), 'Rohan Deshmukh');
     await user.click(screen.getByRole('button', { name: /Next/i }));
     await user.click(screen.getByRole('button', { name: /Issue Lounge Pass/i }));
